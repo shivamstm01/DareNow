@@ -184,30 +184,63 @@ const EditRestaurant = () => {
     const errors = {};
     let hasErrors = false;
 
-    // Validate email (only if provided)
+    // Validate name
+    const trimmedName = formData.name?.toString().trim();
+    if (!trimmedName) {
+      errors.name = 'Restaurant name is required';
+      hasErrors = true;
+    }
+
+    // Validate address
+    const trimmedAddress = formData.address?.toString().trim();
+    if (!trimmedAddress) {
+      errors.address = 'Address is required';
+      hasErrors = true;
+    }
+
+    // Validate description
+    const trimmedDescription = formData.description?.toString().trim();
+    if (!trimmedDescription) {
+      errors.description = 'Description is required';
+      hasErrors = true;
+    }
+
+    // Validate email
     const trimmedEmail = formData.email?.toString().trim();
-    if (trimmedEmail && !EMAIL_REGEX.test(trimmedEmail)) {
+    if (!trimmedEmail) {
+      errors.email = 'Email is required';
+      hasErrors = true;
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
       errors.email = 'Please enter a valid email address';
       hasErrors = true;
     }
 
-    // Validate latitude (only if provided)
+    // Validate latitude
     const trimmedLatitude = formData.latitude?.toString().trim();
-    if (trimmedLatitude && !LAT_REGEX.test(trimmedLatitude)) {
+    if (!trimmedLatitude) {
+      errors.latitude = 'Latitude is required';
+      hasErrors = true;
+    } else if (!LAT_REGEX.test(trimmedLatitude)) {
       errors.latitude = 'Please enter a valid latitude (-90 to 90)';
       hasErrors = true;
     }
 
-    // Validate longitude (only if provided)
+    // Validate longitude
     const trimmedLongitude = formData.longitude?.toString().trim();
-    if (trimmedLongitude && !LONG_REGEX.test(trimmedLongitude)) {
+    if (!trimmedLongitude) {
+      errors.longitude = 'Longitude is required';
+      hasErrors = true;
+    } else if (!LONG_REGEX.test(trimmedLongitude)) {
       errors.longitude = 'Please enter a valid longitude (-180 to 180)';
       hasErrors = true;
     }
 
-    // Validate mobile number (only if provided)
+    // Validate mobile number
     const trimmedMobileNumber = formData.mobileNumber?.toString().trim();
-    if (trimmedMobileNumber && !PHONE_REGEX.test(trimmedMobileNumber)) {
+    if (!trimmedMobileNumber) {
+      errors.mobileNumber = 'Mobile number is required';
+      hasErrors = true;
+    } else if (!PHONE_REGEX.test(trimmedMobileNumber)) {
       errors.mobileNumber = 'Mobile number must be exactly 10 digits';
       hasErrors = true;
     }
@@ -346,20 +379,12 @@ const EditRestaurant = () => {
       }
     }
 
-    // Validate rating (only if provided)
-    const trimmedRating = formData.ratting?.toString().trim();
-    if (trimmedRating) {
-      const numericRating = Number(trimmedRating);
-      const isInvalidRating = Number.isNaN(numericRating) || numericRating < 0 || numericRating > 5;
-      if (isInvalidRating) {
-        errors.ratting = 'Rating must be between 0 and 5';
-        hasErrors = true;
-      }
-    }
-
-    // Validate forTwo (only if provided)
+    // Validate additional information fields are required
     const trimmedForTwo = formData.forTwo?.toString().trim();
-    if (trimmedForTwo) {
+    if (!trimmedForTwo) {
+      errors.forTwo = 'Price for Two is required';
+      hasErrors = true;
+    } else {
       const validPrice = /^\d{1,5}$/;
       if (!validPrice.test(trimmedForTwo)) {
         errors.forTwo = 'Price for Two must be numeric and up to 5 digits';
@@ -367,9 +392,11 @@ const EditRestaurant = () => {
       }
     }
 
-    // Validate offerPercentage (only if provided)
     const trimmedOffer = formData.offerPercentage?.toString().trim();
-    if (trimmedOffer) {
+    if (!trimmedOffer) {
+      errors.offerPercentage = 'Offer percentage is required';
+      hasErrors = true;
+    } else {
       const numericOffer = Number(trimmedOffer);
       const isInvalidOffer = Number.isNaN(numericOffer) || numericOffer < 0 || numericOffer > 100;
       if (isInvalidOffer) {
@@ -378,15 +405,44 @@ const EditRestaurant = () => {
       }
     }
 
-    // Validate couponPercentage (only if provided)
     const trimmedCoupon = formData.couponPercentage?.toString().trim();
-    if (trimmedCoupon) {
+    if (!trimmedCoupon) {
+      errors.couponPercentage = 'Coupon percentage is required';
+      hasErrors = true;
+    } else {
       const numericCoupon = Number(trimmedCoupon);
       const isInvalidCoupon = Number.isNaN(numericCoupon) || numericCoupon < 0 || numericCoupon > 100;
       if (isInvalidCoupon) {
         errors.couponPercentage = 'Coupon percentage must be between 0 and 100';
         hasErrors = true;
       }
+    }
+
+    const trimmedTableBookingTerms = formData.tableBookingTerms?.toString().trim();
+    if (!trimmedTableBookingTerms) {
+      errors.tableBookingTerms = 'Table Booking Terms is required';
+      hasErrors = true;
+    }
+
+    // Validate images are required
+    if (!logoImage) {
+      errors.logoImage = 'Logo image is required';
+      hasErrors = true;
+    }
+
+    if (!detailImages || detailImages.length === 0) {
+      errors.detailImages = 'At least one detail image is required';
+      hasErrors = true;
+    }
+
+    if (!foodMenuImages || foodMenuImages.length === 0) {
+      errors.foodMenuImages = 'At least one food menu image is required';
+      hasErrors = true;
+    }
+
+    if (!beveragesMenuImages || beveragesMenuImages.length === 0) {
+      errors.beveragesMenuImages = 'At least one beverages menu image is required';
+      hasErrors = true;
     }
 
     setFieldErrors(errors);
@@ -746,7 +802,7 @@ const EditRestaurant = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                        Restaurant Name
+                        Restaurant Name *
                       </label>
                       <input
                         type="text"
@@ -754,14 +810,16 @@ const EditRestaurant = () => {
                         id="name"
                         value={formData.name}
                         onChange={handleChange}
-                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 focus:border-[#ea432b] sm:text-sm"
+                        className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.name ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
+                          }`}
+                        required
                       />
                     </div>
                   </div>
 
                   <div className="mt-6">
                     <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-                      Description
+                      Description *
                     </label>
                     <textarea
                       name="description"
@@ -769,14 +827,16 @@ const EditRestaurant = () => {
                       rows={4}
                       value={formData.description}
                       onChange={handleChange}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 focus:border-[#ea432b] sm:text-sm"
+                      className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.description ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
+                        }`}
+                      required
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                        Email
+                        Email *
                       </label>
                       <input
                         type="email"
@@ -785,6 +845,7 @@ const EditRestaurant = () => {
                         pattern={EMAIL_REGEX.source}
                         value={formData.email}
                         onChange={handleChange}
+                        required
                         className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.email ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
                           }`}
                       />
@@ -795,7 +856,7 @@ const EditRestaurant = () => {
 
                     <div>
                       <label htmlFor="mobileNumber" className="block text-sm font-medium text-gray-700">
-                        Mobile Number
+                        Mobile Number *
                       </label>
                       <input
                         type="tel"
@@ -855,7 +916,7 @@ const EditRestaurant = () => {
                   <div className="space-y-6">
                     <div>
                       <label htmlFor="address" className="block text-sm font-medium text-gray-700">
-                        Address
+                        Address *
                       </label>
                       <input
                         type="text"
@@ -863,14 +924,16 @@ const EditRestaurant = () => {
                         id="address"
                         value={formData.address}
                         onChange={handleChange}
-                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm px-3 py-2 focus:border-[#ea432b] sm:text-sm"
+                        className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.address ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
+                          }`}
+                        required
                       />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <label htmlFor="latitude" className="block text-sm font-medium text-gray-700">
-                          Latitude
+                          Latitude *
                         </label>
                         <input
                           type="text"
@@ -882,6 +945,7 @@ const EditRestaurant = () => {
                           pattern={LAT_REGEX.source}
                           className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.latitude ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
                             }`}
+                          required
                         />
                         {fieldErrors.latitude && (
                           <p className="mt-1 text-sm text-red-600">{fieldErrors.latitude}</p>
@@ -890,7 +954,7 @@ const EditRestaurant = () => {
 
                       <div>
                         <label htmlFor="longitude" className="block text-sm font-medium text-gray-700">
-                          Longitude
+                          Longitude *
                         </label>
                         <input
                           type="text"
@@ -902,6 +966,7 @@ const EditRestaurant = () => {
                           pattern={LONG_REGEX.source}
                           className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.longitude ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
                             }`}
+                          required
                         />
                         {fieldErrors.longitude && (
                           <p className="mt-1 text-sm text-red-600">{fieldErrors.longitude}</p>
@@ -1097,7 +1162,7 @@ const EditRestaurant = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="forTwo" className="block text-sm font-medium text-gray-700">
-                        Price for Two
+                        Price for Two *
                       </label>
                       <input
                         type="text"
@@ -1107,6 +1172,7 @@ const EditRestaurant = () => {
                         onChange={handleChange}
                         className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.forTwo ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
                           }`}
+                        required
                       />
                       {fieldErrors.forTwo && (
                         <p className="mt-1 text-sm text-red-600">{fieldErrors.forTwo}</p>
@@ -1138,7 +1204,7 @@ const EditRestaurant = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                     <div>
                       <label htmlFor="offerPercentage" className="block text-sm font-medium text-gray-700">
-                        Offer Percentage
+                        Offer Percentage *
                       </label>
                       <input
                         type="text"
@@ -1148,6 +1214,7 @@ const EditRestaurant = () => {
                         onChange={handleChange}
                         className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.offerPercentage ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
                           }`}
+                        required
                       />
                       {fieldErrors.offerPercentage && (
                         <p className="mt-1 text-sm text-red-600">{fieldErrors.offerPercentage}</p>
@@ -1156,7 +1223,7 @@ const EditRestaurant = () => {
 
                     <div>
                       <label htmlFor="couponPercentage" className="block text-sm font-medium text-gray-700">
-                        Coupon Percentage
+                        Coupon Percentage *
                       </label>
                       <input
                         type="text"
@@ -1166,6 +1233,7 @@ const EditRestaurant = () => {
                         onChange={handleChange}
                         className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.couponPercentage ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
                           }`}
+                        required
                       />
                       {fieldErrors.couponPercentage && (
                         <p className="mt-1 text-sm text-red-600">{fieldErrors.couponPercentage}</p>
@@ -1196,7 +1264,7 @@ const EditRestaurant = () => {
 
                   <div className="mt-6">
                     <label htmlFor="tableBookingTerms" className="block text-sm font-medium text-gray-700">
-                      Table Booking Terms
+                      Table Booking Terms *
                     </label>
                     <textarea
                       name="tableBookingTerms"
@@ -1204,7 +1272,9 @@ const EditRestaurant = () => {
                       rows={3}
                       value={formData.tableBookingTerms}
                       onChange={handleChange}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 focus:border-[#ea432b] sm:text-sm"
+                      className={`mt-1 block w-full border rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-0 sm:text-sm ${fieldErrors.tableBookingTerms ? 'border-red-500' : 'border-gray-300 focus:border-[#ea432b]'
+                        }`}
+                      required
                     />
                   </div>
                 </div>
@@ -1218,7 +1288,7 @@ const EditRestaurant = () => {
                       <ImageUpload
                         id="logoImage"
                         label="Logo Image"
-                        required={false}
+                        required={true}
                         multiple={false}
                         value={logoImage}
                         onChange={(file, error) => {
@@ -1243,7 +1313,7 @@ const EditRestaurant = () => {
                     <ImageUpload
                       id="detailImages"
                       label="Detail Images (Multiple)"
-                      required={false}
+                      required={true}
                       multiple={true}
                       value={detailImages}
                       onChange={(files, error) => {
@@ -1265,8 +1335,8 @@ const EditRestaurant = () => {
 
                     <ImageUpload
                       id="foodMenuImages"
-                      label="Food Menu Images (Multiple)"
-                      required={false}
+                      label="Food Menu Images (Multiple) "
+                      required={true}
                       multiple={true}
                       value={foodMenuImages}
                       onChange={(files, error) => {
@@ -1288,8 +1358,8 @@ const EditRestaurant = () => {
 
                     <ImageUpload
                       id="beveragesMenuImages"
-                      label="Beverages Menu Images (Multiple)"
-                      required={false}
+                      label="Beverages Menu Images (Multiple) "
+                      required={true}
                       multiple={true}
                       value={beveragesMenuImages}
                       onChange={(files, error) => {
